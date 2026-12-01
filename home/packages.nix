@@ -1,4 +1,4 @@
-{ pkgs, rosEnv, colconRos2, antigravityCli, ... }:
+{ pkgs, rosEnv, colconRos2, antigravityCli, deepseekHarness, ... }:
 let
   # Puts an image on the clipboard as PNG and BMP (Wine programs paste the BMP).
   copyImage = pkgs.callPackage ./copy-image { };
@@ -13,6 +13,7 @@ in
     kdePackages.kate
     vscode
     antigravityCli
+    deepseekHarness
     # Rust toolchain and editor integration.
     rustc
     cargo

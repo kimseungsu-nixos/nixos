@@ -235,11 +235,19 @@
             home-manager = {
               useGlobalPkgs = true;
               useUserPackages = true;
-              extraSpecialArgs = {
-                # The 26.05 Antigravity CLI predates the current terminal client.
-                antigravityCli = (import nixpkgs-chatgpt { system = "x86_64-linux"; config.allowUnfree = true; }).antigravity-cli;
-                inherit nix-packages noctalia nix-frc2020-vmx rosEnv lan-mouse-niri colconRos2;
-              };
+              extraSpecialArgs =
+                let
+                  unstablePkgs = import nixpkgs-chatgpt {
+                    system = "x86_64-linux";
+                    config.allowUnfree = true;
+                  };
+                in {
+                  # The 26.05 Antigravity CLI predates the current terminal client.
+                  antigravityCli = unstablePkgs.antigravity-cli;
+                  # deepseek-harness is not in 26.05; pull it from the pinned unstable channel.
+                  deepseekHarness = unstablePkgs.deepseek-harness;
+                  inherit nix-packages noctalia nix-frc2020-vmx rosEnv lan-mouse-niri colconRos2;
+                };
               # An existing config file is moved aside instead of aborting
               # the activation.
               backupFileExtension = "hm-backup";
