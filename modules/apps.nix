@@ -78,6 +78,168 @@ let
       ln -sfn ${lib.getExe ventoyGui} "$out/bin/ventoy-gui"
     '';
   };
+
+  fjGitCredential = pkgs.writers.writePython3Bin "fj-git-credential" {
+    flakeIgnore = [ "E501" ];
+  } ''
+    import json
+    import os
+    import subprocess
+    import sys
+    from datetime import datetime, timedelta, timezone
+
+    REAL_FJ = "${pkgs.forgejo-cli}/bin/fj"
+
+
+    def is_expiring(entry):
+        if entry.get("type") != "OAuth":
+            return False
+        exp = entry.get("expires_at")
+        if not isinstance(exp, list) or len(exp) < 9:
+            return False
+        try:
+            year, ordinal, hour, minute, second, nano, off_h, off_m, off_s = exp[:9]
+            tz = timezone(timedelta(hours=off_h, minutes=off_m, seconds=off_s))
+            base = datetime(year, 1, 1, hour, minute, second, nano // 1000, tzinfo=tz)
+            dt = base + timedelta(days=ordinal - 1)
+            return dt <= datetime.now(timezone.utc) + timedelta(seconds=60)
+        except Exception:
+            return False
+
+
+    def load_keys(path):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            return {}
+
+
+    def lookup_host(data, host):
+        hosts = data.get("hosts")
+        if not isinstance(hosts, dict):
+            return None, None
+        aliases = data.get("aliases") if isinstance(data.get("aliases"), dict) else {}
+        candidates = [host, host.lower()]
+        for key in list(candidates):
+            alias_target = aliases.get(key)
+            if isinstance(alias_target, str):
+                candidates.append(alias_target)
+        for key in candidates:
+            if key in hosts and isinstance(hosts[key], dict):
+                return key, hosts[key]
+        return None, None
+
+
+    def main():
+        action = sys.argv[1] if len(sys.argv) > 1 else ""
+        if action != "get":
+            return 0
+
+        req = {}
+        for line in sys.stdin:
+            line = line.rstrip("\r\n")
+            if not line:
+                break
+            if "=" in line:
+                k, v = line.split("=", 1)
+                req[k] = v
+
+        protocol = req.get("protocol", "")
+        host = req.get("host", "")
+        if protocol not in ("http", "https") or not host:
+            return 0
+
+        data_home = os.environ.get("XDG_DATA_HOME") or os.path.join(
+            os.path.expanduser("~"), ".local", "share"
+        )
+        keys_path = os.path.join(data_home, "forgejo-cli", "keys.json")
+        if not os.path.isfile(keys_path):
+            return 0
+
+        data = load_keys(keys_path)
+        matched_host, entry = lookup_host(data, host)
+        if not entry:
+            return 0
+
+        if is_expiring(entry) and entry.get("refresh_token"):
+            try:
+                subprocess.run(
+                    [REAL_FJ, "whoami", "-H", matched_host],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=15,
+                    check=False,
+                )
+            except Exception:
+                pass
+            data = load_keys(keys_path)
+            _, entry = lookup_host(data, host)
+            if not entry:
+                return 0
+
+        token = entry.get("token")
+        if not token:
+            return 0
+
+        username = req.get("username") or "oauth2"
+        sys.stdout.write(f"protocol={protocol}\n")
+        sys.stdout.write(f"host={host}\n")
+        sys.stdout.write(f"username={username}\n")
+        sys.stdout.write(f"password={token}\n")
+        return 0
+
+
+    if __name__ == "__main__":
+        sys.exit(main())
+  '';
+
+  fjWrapped = pkgs.writeShellApplication {
+    name = "fj";
+    text = ''
+      shared_data_home="/home/linux/.local/share"
+      shared_fj_dir="$shared_data_home/forgejo-cli"
+
+      if [[ $EUID == 0 && -d /home/linux ]]; then
+        if [[ -z "''${XDG_DATA_HOME:-}" || "$XDG_DATA_HOME" == "/root/.local/share" ]]; then
+          export XDG_DATA_HOME="$shared_data_home"
+        fi
+        # shellcheck disable=SC2329
+        fix_owner() {
+          if [[ -e "$shared_fj_dir" ]]; then
+            chown -R linux:users "$shared_fj_dir" 2>/dev/null || true
+            if [[ -f "$shared_fj_dir/keys.json" ]]; then
+              chmod 0600 "$shared_fj_dir/keys.json" 2>/dev/null || true
+            fi
+          fi
+        }
+        trap fix_owner EXIT
+
+        rc=0
+        if [[ $# -ge 2 && "$1" == "auth" && "$2" == "git-credential" ]]; then
+          shift 2
+          ${lib.getExe fjGitCredential} "$@" || rc=$?
+        else
+          ${lib.getExe pkgs.forgejo-cli} "$@" || rc=$?
+        fi
+        exit "$rc"
+      fi
+
+      if [[ $# -ge 2 && "$1" == "auth" && "$2" == "git-credential" ]]; then
+        shift 2
+        exec ${lib.getExe fjGitCredential} "$@"
+      fi
+      exec ${lib.getExe pkgs.forgejo-cli} "$@"
+    '';
+  };
+
+  forgejoCliWrapped = pkgs.symlinkJoin {
+    name = "forgejo-cli-wrapped";
+    paths = [ pkgs.forgejo-cli ];
+    postBuild = ''
+      ln -sfn ${lib.getExe fjWrapped} "$out/bin/fj"
+    '';
+  };
 in
 {
   # VS Code >= 1.122 moved ripgrep into a platform-specific directory.
@@ -167,7 +329,7 @@ in
     wget
     git
     gh
-    forgejo-cli
+    forgejoCliWrapped
     btop
     ghostty
     distrobox

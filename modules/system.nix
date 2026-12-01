@@ -131,13 +131,26 @@
 
   services.openssh.enable = true;
 
+  # System-wide git credential helper backed by fj (Forgejo CLI).
+  # GitHub/Gist entries below reset helper = and continue using gh.
+  environment.etc."gitconfig" = {
+    mode = "0644";
+    text = ''
+      [credential]
+      	helper = !fj auth git-credential
+    '';
+  };
+
   # git credential helper for the root user (nix fetches private inputs as root).
-  # gh's own config is the credential store; the helper only resolves the token
-  # from it. Never hardcode a nix store path here: garbage collection replaces
-  # the path and the helper silently stops working.
+  # gh and fj's own configs are the credential stores; the helpers only resolve
+  # tokens from them. Never hardcode a nix store path here: garbage collection
+  # replaces the path and the helper silently stops working.
   environment.etc."gitconfig-root" = {
     mode = "0644";
     text = ''
+      [credential]
+      	helper =
+      	helper = !fj auth git-credential
       [credential "https://github.com"]
       	helper =
       	helper = !gh auth git-credential
@@ -153,6 +166,22 @@
       # /root is only writable by root, and git looks for $HOME/.gitconfig there.
       # environment.etc alone would leave root without the credential helper.
       ln -sfn /etc/gitconfig-root /root/.gitconfig
+
+      # Share forgejo-cli credentials between root (sudo / nix) and linux.
+      if [ -d /home/linux ]; then
+        if [ ! -d /home/linux/.local/share/forgejo-cli ]; then
+          install -d -m 0755 -o linux -g users /home/linux/.local/share/forgejo-cli
+        fi
+        chown -R linux:users /home/linux/.local/share/forgejo-cli
+        if [ -f /home/linux/.local/share/forgejo-cli/keys.json ]; then
+          chmod 0600 /home/linux/.local/share/forgejo-cli/keys.json
+        fi
+        mkdir -p /root/.local/share
+        if [ -e /root/.local/share/forgejo-cli ] && [ ! -L /root/.local/share/forgejo-cli ]; then
+          rm -rf /root/.local/share/forgejo-cli
+        fi
+        ln -sfn /home/linux/.local/share/forgejo-cli /root/.local/share/forgejo-cli
+      fi
     '';
   };
 
