@@ -40,7 +40,7 @@
 
     # WPILib VMX 2020 archive: the FHS runtime package for the tree WPILibInstaller-Avalonia installs.
     nix-frc2020-vmx = {
-      url = "git+https://github.com/wsuser1101/VMX-WPILib-2020-Archive.git?dir=nix-frc2020-vmx";
+      url = "git+https://codeberg.org/kimseungsu-zzz/VMX-WPILib-2020-Archive.git?dir=nix-frc2020-vmx";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

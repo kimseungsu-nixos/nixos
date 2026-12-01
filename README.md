@@ -68,7 +68,7 @@ Noctalia shell.
 Only WPILib VMX 2020 is installed; the 2026 and 2027 IDEs and desktop tool suites are removed.
 
 WPILib VMX 2020 runs natively: WPILibInstaller-Avalonia installs the tree into `~/wpilib/2020_vmx`, and
-the `wpilib2020-vmx` package of the `nix-frc2020-vmx` input from the `nix-frc2020-vmx` subdirectory of `wsuser1101/VMX-WPILib-2020-Archive` (`home/wpilib-vmx.nix`) starts it in an FHS environment
+the `wpilib2020-vmx` package of the `nix-frc2020-vmx` input from the `nix-frc2020-vmx` subdirectory of `kimseungsu-zzz/VMX-WPILib-2020-Archive` (`home/wpilib-vmx.nix`) starts it in an FHS environment
 (`wpilibcode2020_vmx`, `wpilib-elastic`, `wpilib-shell`; menu entries "WPILib VS Code 2020_vmx" and
 "WPILib Elastic NT3 2020_vmx"). The old Ubuntu distrobox container (`scripts/nixos-distrobox.sh` in the
 installer repo) is no longer needed; podman and distrobox stay installed.

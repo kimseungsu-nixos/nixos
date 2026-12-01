@@ -315,12 +315,12 @@
         "rev": "ce172b3f20c8264dec00a8113345e9a1c176e76d",
         "revCount": 1,
         "type": "git",
-        "url": "https://github.com/wsuser1101/VMX-WPILib-2020-Archive.git"
+        "url": "https://codeberg.org/kimseungsu-zzz/VMX-WPILib-2020-Archive.git"
       },
       "original": {
         "dir": "nix-frc2020-vmx",
         "type": "git",
-        "url": "https://github.com/wsuser1101/VMX-WPILib-2020-Archive.git"
+        "url": "https://codeberg.org/kimseungsu-zzz/VMX-WPILib-2020-Archive.git"
       }
     },
     "nix-packages": {
