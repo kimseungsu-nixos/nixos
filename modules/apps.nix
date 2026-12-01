@@ -277,7 +277,11 @@ in
 
   # podman/distrobox for containers (WPILib VMX 2020 itself runs natively, see home/wpilib-vmx.nix).
   # hardware.graphics exposes Mesa at /run/opengl-driver, which distrobox bind-mounts into a container.
-  virtualisation.podman.enable = true;
+  virtualisation.podman = {
+    enable = true;
+    dockerCompat = true;
+    dockerSocket.enable = true;
+  };
   hardware.graphics = {
     enable = true;
     enable32Bit = true;
