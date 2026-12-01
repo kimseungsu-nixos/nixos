@@ -31,6 +31,8 @@ in
     kicad
     # Arduino IDE always runs as root through sudo; the desktop entry calls
     # this same arduino-ide binary, so menu launches are covered too.
+    # Xwayland rejects root clients, so Electron talks to Wayland directly.
+    # HOME is kept: with a fresh /root profile the IDE segfaults on start.
     (symlinkJoin {
       name = "arduino-ide-sudo";
       paths = [ arduino-ide ];
@@ -39,8 +41,8 @@ in
         cat > "$out/bin/arduino-ide" <<EOF
         #!${runtimeShell}
         exec /run/wrappers/bin/sudo \
-          --preserve-env=HOME,DISPLAY,WAYLAND_DISPLAY,XDG_RUNTIME_DIR,XAUTHORITY,DBUS_SESSION_BUS_ADDRESS,XMODIFIERS,GTK_IM_MODULE,QT_IM_MODULE \
-          ${arduino-ide}/bin/arduino-ide --no-sandbox "\$@"
+          --preserve-env=HOME,WAYLAND_DISPLAY,XDG_RUNTIME_DIR,DBUS_SESSION_BUS_ADDRESS,XMODIFIERS,GTK_IM_MODULE,QT_IM_MODULE \
+          ${arduino-ide}/bin/arduino-ide --no-sandbox --ozone-platform=wayland --enable-wayland-ime "\$@"
         EOF
         chmod +x "$out/bin/arduino-ide"
       '';
