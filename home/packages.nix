@@ -29,7 +29,22 @@ in
     gnumake
     stdenv.cc
     kicad
-    arduino-ide
+    # Arduino IDE always runs as root through sudo; the desktop entry calls
+    # this same arduino-ide binary, so menu launches are covered too.
+    (symlinkJoin {
+      name = "arduino-ide-sudo";
+      paths = [ arduino-ide ];
+      postBuild = ''
+        rm "$out/bin/arduino-ide"
+        cat > "$out/bin/arduino-ide" <<EOF
+        #!${runtimeShell}
+        exec /run/wrappers/bin/sudo \
+          --preserve-env=HOME,DISPLAY,WAYLAND_DISPLAY,XDG_RUNTIME_DIR,XAUTHORITY,DBUS_SESSION_BUS_ADDRESS,XMODIFIERS,GTK_IM_MODULE,QT_IM_MODULE \
+          ${arduino-ide}/bin/arduino-ide --no-sandbox "\$@"
+        EOF
+        chmod +x "$out/bin/arduino-ide"
+      '';
+    })
     xwayland-satellite
     alsa-utils
     brightnessctl
