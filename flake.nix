@@ -235,7 +235,11 @@
             home-manager = {
               useGlobalPkgs = true;
               useUserPackages = true;
-              extraSpecialArgs = { antigravity = (import nixpkgs-chatgpt { system = "x86_64-linux"; config.allowUnfree = true; }).antigravity-ide; inherit nix-packages noctalia nix-frc2020-vmx rosEnv lan-mouse-niri colconRos2; };
+              extraSpecialArgs = {
+                # The 26.05 Antigravity CLI predates the current terminal client.
+                antigravityCli = (import nixpkgs-chatgpt { system = "x86_64-linux"; config.allowUnfree = true; }).antigravity-cli;
+                inherit nix-packages noctalia nix-frc2020-vmx rosEnv lan-mouse-niri colconRos2;
+              };
               # An existing config file is moved aside instead of aborting
               # the activation.
               backupFileExtension = "hm-backup";
