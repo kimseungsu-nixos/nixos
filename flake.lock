@@ -66,6 +66,22 @@
         "type": "github"
       }
     },
+    "colcon-deploy": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796117493,
+        "narHash": "sha256-LMLztktFVA/AvqzPB/0Yw22+ihhraWwnj755Ag3DrF0=",
+        "owner": "KimSeungSu-WorldSkills",
+        "repo": "colcon-deploy",
+        "rev": "c81b4942464829ab1905f1eda4420176c3159a44",
+        "type": "github"
+      },
+      "original": {
+        "owner": "KimSeungSu-WorldSkills",
+        "repo": "colcon-deploy",
+        "type": "github"
+      }
+    },
     "crane": {
       "locked": {
         "lastModified": 1789760033,
@@ -570,6 +586,7 @@
     "root": {
       "inputs": {
         "claude-desktop": "claude-desktop",
+        "colcon-deploy": "colcon-deploy",
         "hnc2020": "hnc2020",
         "home-manager": "home-manager",
         "lan-mouse-niri": "lan-mouse-niri",

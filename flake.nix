@@ -47,6 +47,12 @@
     # ROS packages use the nixpkgs revision tested by the ROS overlay.
     nix-ros-overlay.url = "github:lopsided98/nix-ros-overlay/master";
 
+    # Colcon extension for cross-compiling, SFTP upload, and remote SSH deploy scripts.
+    colcon-deploy = {
+      url = "github:KimSeungSu-WorldSkills/colcon-deploy";
+      flake = false;
+    };
+
     # PR #547 adds kernel input emulation for Niri; pin the patch revision.
     lan-mouse-niri = {
       url = "github:Manueloccorso/lan-mouse/a2dcf4dd940ef5d5fdda4d846b52c3001c3c37b4";
@@ -60,11 +66,26 @@
     };
   };
 
-  outputs = { nixpkgs, hnc2020, nix-packages, nix-frc2020-vmx, nix-ros-overlay, lan-mouse-niri, nixpkgs-chatgpt, claude-desktop, omp, zen-browser, noctalia, home-manager, ... }:
+  outputs = { nixpkgs, hnc2020, nix-packages, nix-frc2020-vmx, nix-ros-overlay, colcon-deploy, lan-mouse-niri, nixpkgs-chatgpt, claude-desktop, omp, zen-browser, noctalia, home-manager, ... }:
   let
     rosPkgs = nix-ros-overlay.legacyPackages.x86_64-linux;
     ros = rosPkgs.rosPackages.lyrical;
     inherit (nix-ros-overlay.inputs.nixpkgs.legacyPackages.x86_64-linux) lib makeWrapper python3 symlinkJoin;
+    colconPyPkgs = rosPkgs.colcon.pythonModule.pkgs;
+    colconDeploy = colconPyPkgs.buildPythonPackage {
+      pname = "colcon-deploy";
+      version = "0.1.0";
+      src = colcon-deploy;
+      pyproject = true;
+      build-system = [ colconPyPkgs.setuptools ];
+      dependencies = [
+        colconPyPkgs.colcon-core
+        colconPyPkgs.paramiko
+        colconPyPkgs.pyyaml
+      ];
+      doCheck = false;
+    };
+    colconWithDeploy = rosPkgs.colcon.withExtensions [ colconDeploy ];
     rosboard = ros.buildRosPackage {
       pname = "ros-lyrical-rosboard";
       version = "1.3.1";
@@ -118,7 +139,7 @@
     });
     rosUnderlay = ros.buildEnv {
       underlay = true;
-      paths = [ rosPkgs.colcon ros.ament-cmake-core ros.python-cmake-module ] ++ rosPaths;
+      paths = [ colconWithDeploy ros.ament-cmake-core ros.python-cmake-module ] ++ rosPaths;
       # Colcon chains the underlay into each workspace's generated setup scripts.
       postBuild = ''
         cat > "$out/local_setup.sh" <<'EOF'
