@@ -49,7 +49,7 @@ Noctalia shell.
   custom-framed profile, chat and settings dialogs stay open as normal windows; menus and
   tooltips remain popups. Focusing or moving KakaoTalk also keeps the XRandR primary output
   stable, including fallback focus on the invisible tray container after closing a chat:
-  changing it makes KakaoTalk unmap its main window. The user launcher (`home/kakaotalk-launcher.nix`) restores the
+  changing it makes KakaoTalk unmap its main window. The `kakaotalk` launcher from `nix-packages` restores the
   existing window instead of toggling its visibility or killing its Wine prefix on every launch.
   Untitled toast windows use the measured 387×161 size at the bottom-right without taking focus;
   this prevents their 1×1 animation hints from trapping the notification body at 1×1.

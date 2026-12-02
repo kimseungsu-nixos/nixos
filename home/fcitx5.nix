@@ -30,6 +30,9 @@
     [Behavior]
     ActiveByDefault=True
     ShareInputState=All
+    # Disable the floating input-method popup near the cursor while keeping the panel/tray indicator.
+    ShowInputMethodInformation=False
+    showInputMethodInformationWhenFocusIn=False
     # Preserve Korean conversion keys when Fcitx selects the US layout for XIM.
     OverrideXkbOption=True
     CustomXkbOption=korean:ralt_hangul,korean:rctrl_hanja

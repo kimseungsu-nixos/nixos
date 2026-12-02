@@ -272,6 +272,11 @@ in
   # Studica Titan Config & Update App (udev rules for 0483:5740 / df11, dfu-util).
   programs.titan-config.enable = true;
 
+  # Packages and system integration from nix-packages.
+  programs.kakaotalk.enable = true;
+  programs.legacylauncher.enable = true;
+  programs.zapret-gui.enable = true;
+
   # Register USB rules for DSView and Samsung Download Mode.
   services.udev.packages = [ pkgs.dsview pkgs.heimdall.udev ];
 

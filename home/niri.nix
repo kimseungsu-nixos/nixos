@@ -224,7 +224,7 @@ in
   home.activation.createNiriDisplayProfileDirectory = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     run mkdir -p ${lib.escapeShellArg displayProfileDir}
   '';
-  home.packages = [ displayProfiles (import ./kakaotalk-launcher.nix { inherit pkgs; }) ];
+  home.packages = [ displayProfiles ];
   xdg.desktopEntries.niri-save-monitor-profile = {
     name = "Save Monitor Layout / 모니터 배치 저장";
     exec = "${lib.getExe displayProfiles} save";

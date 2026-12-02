@@ -31,6 +31,8 @@
     enable = true;
     setAsDefaultBrowser = true;
     policies.Preferences = {
+      "browser.tabs.inTitlebar" = { Value = 1; Status = "default"; };
+      "zen.view.experimental-no-window-controls" = { Value = true; Status = "default"; };
       "zen.view.use-single-toolbar" = { Value = false; Status = "user"; };
       "zen.view.compact.enable-at-startup" = { Value = true; Status = "user"; };
       "zen.view.compact.hide-toolbar" = { Value = true; Status = "user"; };
