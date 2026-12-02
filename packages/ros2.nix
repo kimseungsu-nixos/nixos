@@ -50,7 +50,9 @@ let
     gpio-controllers
     nav2-map-server
     nav2-planner
+    nav2-navfn-planner
     nav2-controller
+    nav2-mppi-controller
     nav2-lifecycle-manager
     nav2-msgs
     nav2-bt-navigator

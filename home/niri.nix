@@ -68,13 +68,14 @@ let
         default-window-height { fixed 900; }
     }
 
-    // Keep KakaoTalk's Wine virtual desktop floating at its requested size instead
-    // of stretching it to fill a tiled column.
+    // Keep KakaoTalk's Wine virtual desktop floating at its exact virtual screen size
+    // instead of letting it open fullscreen or get clipped/stretched in a tiled column.
     window-rule {
-        match app-id=r"^explorer\.exe$" title=r"^KakaoTalk - Wine"
+        match app-id=r"^explorer\.exe$"
         open-floating true
-        default-column-width {}
-        default-window-height {}
+        open-fullscreen false
+        default-column-width { fixed 1280; }
+        default-window-height { fixed 720; }
     }
 
     // Keep KakaoTalk's main window in the normal layout, but let chat and settings
