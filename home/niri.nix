@@ -68,20 +68,22 @@ let
         default-window-height { fixed 900; }
     }
 
-    // Tile KakaoTalk's Wine virtual desktop at half the screen width without fullscreening.
+    // Keep KakaoTalk's main window tiled at half width without fullscreening.
     window-rule {
-        match app-id=r"^explorer\.exe$"
+        match app-id=r"^kakaotalk\.exe$" title=r"^(카카오톡|KakaoTalk)$"
         open-floating false
         open-fullscreen false
         default-column-width { proportion 0.5; }
     }
 
-    // Keep KakaoTalk's main window in the normal layout, but let chat and settings
-    // windows use their requested size instead of stretching them into a tiled column.
+    // Let chat, profile, and settings windows float at their requested size
+    // instead of stretching them into a tiled column.
     window-rule {
         match app-id=r"^kakaotalk\.exe$"
-        exclude title="^(카카오톡|KakaoTalk)$"
+        exclude title=r"^(카카오톡|KakaoTalk)$"
+        exclude title=r"^$"
         open-floating true
+        open-fullscreen false
         default-column-width {}
         default-window-height {}
     }
