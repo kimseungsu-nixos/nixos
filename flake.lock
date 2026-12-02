@@ -330,11 +330,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796170364,
-        "narHash": "sha256-vAB5/yo4zVSqHQt93UWkH0uFFAh+pYT2XA0XcM5qWvY=",
+        "lastModified": 1796172045,
+        "narHash": "sha256-f/TcnkTsd8U28ZLR311bAy7UQzfN8uXDbLY3dLCVAVU=",
         "ref": "refs/heads/main",
-        "rev": "0ae714299abe31ea728e2fdf64cbfa06ead62140",
-        "revCount": 82,
+        "rev": "a8d452dd313ab247b768e023153b6f99d71324a7",
+        "revCount": 83,
         "type": "git",
         "url": "https://github.com/kimseungsu-nixos/nix-packages"
       },

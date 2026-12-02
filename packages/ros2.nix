@@ -48,6 +48,14 @@ let
     pluginlib
     rclcpp-lifecycle
     gpio-controllers
+    nav2-map-server
+    nav2-planner
+    nav2-controller
+    nav2-lifecycle-manager
+    nav2-msgs
+    nav2-bt-navigator
+    ros-gz-sim
+    gz-ros2-control
   ];
 
   rosEnv = (ros.buildEnv { paths = rosPaths ++ [ rosboard ]; }).overrideAttrs ({ postFixup ? "", ... }: {

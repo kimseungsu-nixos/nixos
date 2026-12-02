@@ -1,0 +1,84 @@
+--- a/src/server/selection.rs
++++ b/src/server/selection.rs
+@@ -85,11 +85,10 @@
+         let events = T::get_events(&mut self.world);
+ 
+         for (mime_type, fd) in std::mem::take(&mut events.requests) {
+-            let SelectionData::X11 { data, .. } = state.source.as_ref().unwrap() else {
+-                unreachable!("Got selection request without having set the selection?")
+-            };
+-            if let Some(data) = data.upgrade() {
+-                data.write_to(&mime_type, fd);
++            if let Some(SelectionData::X11 { data, .. }) = state.source.as_ref() {
++                if let Some(data) = data.upgrade() {
++                    data.write_to(&mime_type, fd);
++                }
+             }
+         }
+ 
+@@ -98,9 +97,30 @@
+             events.cancelled = false;
+         }
+ 
+-        if state.source.is_none() {
+-            if let Some(offer) = T::take_offer(&mut events.offer) {
+-                let mime_types = T::get_mimes(&offer);
++        // Drop stale X11 selection sources whose X11 owner has already gone away.
++        if matches!(
++            &state.source,
++            Some(SelectionData::X11 { data, .. }) if data.upgrade().is_none()
++        ) {
++            state.source = None;
++        }
++
++        // Accept foreign Wayland offers even if a previous X11 set_selection was
++        // ignored by the compositor (e.g. Wine exporting on FocusOut after leave)
++        // and therefore never received a cancelled event. Only skip our own echo.
++        if let Some(offer) = T::take_offer(&mut events.offer) {
++            let mime_types = T::get_mimes(&offer);
++            let is_own_x11_echo = match &state.source {
++                Some(SelectionData::X11 { data, .. }) => data.upgrade().is_some_and(|x11| {
++                    let x11_mimes = x11.mime_types();
++                    x11_mimes.len() == mime_types.len()
++                        && x11_mimes
++                            .iter()
++                            .all(|m| mime_types.iter().any(|o| o == m))
++                }),
++                _ => false,
++            };
++            if !is_own_x11_echo {
+                 let foreign = ForeignSelection {
+                     mime_types,
+                     inner: offer,
+@@ -109,6 +129,14 @@
+             }
+         }
+     }
++
++    pub(crate) fn clear_selection_source<T: SelectionType>(&mut self) {
++        if let Some(state) = T::selection_state(&mut self.selection_states) {
++            if matches!(state.source, Some(SelectionData::X11 { .. })) {
++                state.source = None;
++            }
++        }
++    }
+ 
+     pub(crate) fn set_selection_source<T: SelectionType>(&mut self, selection: &Rc<S>) {
+         if let Some(state) = T::selection_state(&mut self.selection_states) {
+--- a/src/xstate/selection.rs
++++ b/src/xstate/selection.rs
+@@ -920,7 +920,13 @@
+                     xcb::xfixes::SelectionEvent::SelectionClientClose
+                     | xcb::xfixes::SelectionEvent::SelectionWindowDestroy => {
+                         debug!("Selection owner destroyed, selection will be unset");
+-                        self.selection_state.clipboard.current_selection = None;
++                        if x == self.atoms.clipboard {
++                            self.selection_state.clipboard.current_selection = None;
++                            server_state.clear_selection_source::<Clipboard>();
++                        } else if x == self.atoms.primary {
++                            self.selection_state.primary.current_selection = None;
++                            server_state.clear_selection_source::<Primary>();
++                        }
+                     }
+                 },
+                 x if x == self.atoms.xsettings => match e.subtype() {
