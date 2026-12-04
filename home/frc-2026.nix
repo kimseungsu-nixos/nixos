@@ -12,16 +12,25 @@ let
       extensions_dir="$HOME/.local/share/wpilib-vscode-2026/extensions"
       mkdir -p "$user_data_dir" "$extensions_dir"
 
-      # Keep only the current Nix-managed vscode-wpilib symlink while leaving
-      # user-installed extensions in this directory untouched.
-      for existing in "$extensions_dir"/wpilibsuite.vscode-wpilib-*; do
-        if [ -L "$existing" ]; then
-          rm -f "$existing"
-        fi
-      done
-      for ext in "${frcPkgs.vscode-wpilib}/share/vscode/extensions"/*; do
-        ln -sfn "$ext" "$extensions_dir/$(basename "$ext")"
-      done
+      # Copy vscode-wpilib with writable permissions (u+w) rather than symlinking into
+      # /nix/store: Project Creator copies template directories preserving mode bits, so
+      # 0555 store directories cause EACCES when populating src/main/{cpp,include}.
+      ext_src="${frcPkgs.vscode-wpilib}/share/vscode/extensions"
+      stamp="$extensions_dir/.vscode-wpilib-store-path"
+      if [ ! -f "$stamp" ] || [ "$(cat "$stamp")" != "$ext_src" ]; then
+        for existing in "$extensions_dir"/wpilibsuite.vscode-wpilib-*; do
+          if [ -e "$existing" ] || [ -L "$existing" ]; then
+            chmod -R u+w "$existing" 2>/dev/null || true
+            rm -rf "$existing"
+          fi
+        done
+        for ext in "$ext_src"/*; do
+          dest="$extensions_dir/$(basename "$ext")"
+          cp -r "$ext" "$dest"
+          chmod -R u+w "$dest"
+        done
+        printf '%s\n' "$ext_src" > "$stamp"
+      fi
 
       exec "${pkgs.vscode}/bin/code" \
         --user-data-dir "$user_data_dir" \
