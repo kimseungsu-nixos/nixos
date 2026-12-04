@@ -1,4 +1,4 @@
-{ pkgs, rosEnv, colconRos2, antigravityCli, deepseekHarness, ... }:
+{ pkgs, rosEnv, colconRos2, antigravityCli, deepseekHarness, solidcraft, ... }:
 let
   # Puts an image on the clipboard as PNG and BMP (Wine programs paste the BMP).
   copyImage = pkgs.callPackage ./copy-image { };
@@ -31,6 +31,7 @@ in
     stdenv.cc
     kicad
     arduino-ide
+    solidcraft.packages.${pkgs.stdenv.hostPlatform.system}.default
     xwayland-satellite
     alsa-utils
     brightnessctl

@@ -40,6 +40,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # FRC 2026 packages (WPILib tools, AdvantageScope, PathPlanner, Choreo, Elastic, vscode-wpilib).
+    # Keep upstream's nixpkgs pin so all 2026 tool builds match tested versions.
+    frc-nix.url = "github:frc4451/frc-nix/season/2026";
+
+    # SolidCraft: Rust-native parametric 3D CAD application; keep upstream's nixpkgs pin for rustc version.
+    solidcraft.url = "github:tangency-labs/solidcraft";
+
     # ROS packages use the nixpkgs revision tested by the ROS overlay.
     nix-ros-overlay.url = "github:lopsided98/nix-ros-overlay/master";
 
@@ -73,6 +80,8 @@
     nixpkgs-unstable,
     nix-packages,
     nix-frc2020-vmx,
+    frc-nix,
+    solidcraft,
     nix-ros-overlay,
     colcon-deploy,
     rosboard,
@@ -135,7 +144,7 @@
                 # deepseek-harness is not in 26.05; pull it from the pinned unstable channel.
                 deepseekHarness = unstablePkgs.deepseek-harness;
                 inherit (ros2Bundle) rosEnv colconRos2;
-                inherit nix-packages noctalia nix-frc2020-vmx lan-mouse-niri;
+                inherit nix-packages noctalia nix-frc2020-vmx frc-nix solidcraft lan-mouse-niri;
               };
               # An existing config file is moved aside instead of aborting
               # the activation.
@@ -143,6 +152,7 @@
               sharedModules = [
                 ./home/noctalia-ap-list.nix
                 ./home/wpilib-vmx.nix
+                ./home/frc-2026.nix
                 ./home/lan-mouse.nix
                 zen-browser.homeModules.beta
                 noctalia.homeModules.default
