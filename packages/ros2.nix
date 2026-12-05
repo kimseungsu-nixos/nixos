@@ -53,6 +53,11 @@ let
     nav2-navfn-planner
     nav2-controller
     nav2-mppi-controller
+    dwb-core
+    dwb-critics
+    dwb-plugins
+    nav2-rotation-shim-controller
+    nav2-velocity-smoother
     nav2-lifecycle-manager
     nav2-msgs
     nav2-bt-navigator
